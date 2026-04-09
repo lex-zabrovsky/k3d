@@ -27,6 +27,7 @@ import (
 	"net"
 	"net/url"
 	"os"
+	"strconv"
 
 	l "github.com/k3d-io/k3d/v5/pkg/logger"
 )
@@ -95,7 +96,11 @@ func (d Docker) GetHost() string {
 func (d Docker) GetRuntimePath() string {
 	dockerSock := os.Getenv("DOCKER_SOCK")
 	if dockerSock == "" {
-		dockerSock = DefaultDockerSock
+		if os.Getuid() != 0 {
+			dockerSock = "/run/user/" + strconv.Itoa(os.Getuid()) + "/podman/podman.sock"
+		} else {
+			dockerSock = DefaultDockerSock //
+		}
 	}
 	l.Log().Debugf("DOCKER_SOCK=%s", dockerSock)
 	return dockerSock
